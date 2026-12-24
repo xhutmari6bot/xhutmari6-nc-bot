@@ -2,16 +2,22 @@ name: Keep Render Alive
 
 on:
   schedule:
-    # Runs every 10 minutes to keep the Render free instance awake
-    - cron: '*/10 * * * *'
+    # Fastest GitHub Actions interval (every 5 min) so jitter never hits Render's 15-min sleep
+    - cron: '*/5 * * * *'
   workflow_dispatch:
+
+concurrency:
+  group: keep-render-alive
+  cancel-in-progress: false
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Ping health endpoint
+      - name: Ping Render health endpoint
         run: |
-          code=$(curl -sS -o /tmp/health.txt -w "%{http_code}" --max-time 60 "https://xhutmari6-nc-bot.onrender.com/")
-          echo "HTTP $code | Body: $(cat /tmp/health.txt)"
+          code=$(curl -sS --retry 3 --retry-delay 5 --retry-all-errors --max-time 60 -o /tmp/health.txt -w "%{http_code}" "https://xhutmari6-nc-bot.onrender.com/")
+          body=$(cat /tmp/health.txt 2>/dev/null || true)
+          echo "HTTP $code | Body: $body"
           test "$code" -eq 200
