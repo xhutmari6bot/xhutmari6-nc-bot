@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.tmp
+known_groups.json
+settings.json
+.env

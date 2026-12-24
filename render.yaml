@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: xhutmari6-nc-bot
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python AMIL.py
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: OWNER_ID
+        value: "1137507279"
+      - key: PYTHON_VERSION
+        value: "3.12.7"
