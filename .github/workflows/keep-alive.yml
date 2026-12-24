@@ -1,0 +1,17 @@
+name: Keep Render Alive
+
+on:
+  schedule:
+    # Runs every 10 minutes to keep the Render free instance awake
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: |
+          code=$(curl -sS -o /tmp/health.txt -w "%{http_code}" --max-time 60 "https://xhutmari6-nc-bot.onrender.com/")
+          echo "HTTP $code | Body: $(cat /tmp/health.txt)"
+          test "$code" -eq 200
